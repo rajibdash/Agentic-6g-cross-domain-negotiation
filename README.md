@@ -51,3 +51,48 @@ If you use this code or any (modified) part of it, please cite it as:
     python main.py
     ```
     The first run will execute the full simulation and save the results to `simulation_results.pkl`. Subsequent runs will load from this file to generate plots without re-running the simulation. To force a new simulation, delete `simulation_results.pkl`.
+
+
+## 6G CB-BSR , avoiding PUCCH SR
+
+```
+UE (User Equipment)                                 gNB (6G Base Station)
+
+       |                                                        |
+       |============= [1. Data Arrives in Buffer] ==============|
+       |                                                        |
+       |--- CB-BSR (MAC-CE) via Contention PUSCH / Shared Ch -->| (Asynchronous)
+       |                                                        |
+       |                                            [gNB Runs ML-Scheduler]
+       |                                            [Allocates Proactive Grants]
+
+       |                                                        |
+       |<-- Uplink Resource Grant (Dynamic/Configured Grant) ---|
+       |                                                        |
+       |--- Uplink Data Transmission (PUSCH) ------------------>|
+```
+
+
+```python
+
+# Conceptual gNB Scheduler Algorithmic Flow for 6G CB-BSR Processing
+def process_incoming_cb_bsr(ue_id, mac_ce_payload):
+    lcg_id = mac_ce_payload.get('lcg_id')
+    reported_buffer = mac_ce_payload.get('buffer_size')
+    prediction_active = mac_ce_payload.get('prediction_flag')
+    
+    # Base allocation on reported buffer status
+    allocated_resources = calculate_prbs(reported_buffer)
+    
+    # 6G Proactive Scheduling Extension
+    if prediction_active:
+        # Fetch expected arrival intensity and offset from the MAC-CE
+        arrival_rate = mac_ce_payload.get('traffic_periodicity')
+        predicted_burst_increment = gnb_traffic_predictor_inference(ue_id, lcg_id, arrival_rate)
+        
+        # Allocate more resources than the BSR indicates to mitigate future latency
+        allocated_resources += calculate_prbs(predicted_burst_increment)
+        
+    return allocate_uplink_grant(ue_id, allocated_resources)
+
+```
