@@ -96,3 +96,9 @@ def process_incoming_cb_bsr(ue_id, mac_ce_payload):
     return allocate_uplink_grant(ue_id, allocated_resources)
 
 ```
+---
+
+* **Collision Detection**: If a CB-BSR transmission fails due to an uplink collision on the shared channel, the UE backs off using an exponential backoff window based on the priority of the triggered LCG.
+* **Fallback Path**: If a CB-BSR fails after M consecutive attempts, the UE falls back to a dedicated Scheduling Request (SR) on the PUCCH to ensure high reliability.
+
+  
