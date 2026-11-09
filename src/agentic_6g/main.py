@@ -15,6 +15,7 @@ from typing import Dict, Any, List, Optional
 import re
 import random
 import datetime
+from pathlib import Path
 
 # Install google-generativeai if not already installed
 try:
@@ -28,14 +29,16 @@ except ImportError:
 from google.generativeai.types import generation_types
 import matplotlib.pyplot as plt
 import scipy.stats as stats
-from config import  NUM_TRIALS, POWER_PER_20MHZ_CARRIER_W, REFERENCE_BANDWIDTH_MHZ, REFERENCE_ENERGY_FOR_SAVINGS_W, SLA_LATENCY_THRESHOLD_MS, NUM_TIME_STEPS
+from .config import  NUM_TRIALS, POWER_PER_20MHZ_CARRIER_W, REFERENCE_BANDWIDTH_MHZ, REFERENCE_ENERGY_FOR_SAVINGS_W, SLA_LATENCY_THRESHOLD_MS, NUM_TIME_STEPS
 
-import e2_api_tool
-import network_simulator
-from digital_twin import DigitalTwin
-from collective_memory import CollectiveMemory
-from a2a import A2ANegotiationManager
-from agents import RanAgent, EdgeAgent
+from . import e2_api_tool
+from . import network_simulator
+from .digital_twin import DigitalTwin
+from .collective_memory import CollectiveMemory
+from .a2a import A2ANegotiationManager
+from .agents import RanAgent, EdgeAgent
+
+RESULTS_DIR = Path(__file__).resolve().parents[2] / "results"
 
 
 
@@ -397,7 +400,8 @@ def run_all_scenarios(num_trials: int = 100): # Changed num_trials to 100
     return scenario_raw_data, scenario_summary_metrics
 
 if __name__ == "__main__":
-    results_file_name = 'simulation_results.pkl'
+    RESULTS_DIR.mkdir(exist_ok=True)
+    results_file_name = RESULTS_DIR / 'simulation_results.pkl'
 
     if os.path.exists(results_file_name):
         print(f"Loading simulation results from {results_file_name}...")
@@ -416,13 +420,13 @@ if __name__ == "__main__":
     latency_data_for_plot = {
         s: raw_data[s]["latencies"] for s in raw_data
     }
-    plot_cdf(latency_data_for_plot, "Latency CDF Comparison", "Latency (ms)", "CDF", "latency_cdf.png")
+    plot_cdf(latency_data_for_plot, "Latency CDF Comparison", "Latency (ms)", "CDF", RESULTS_DIR / "latency_cdf.png")
 
     # 2. Figure with energy saving CDF comparison
     energy_saving_data_for_plot = {
         s: raw_data[s]["energy_savings"] for s in raw_data if s != "w/o memory" # Only memory scenarios have energy savings for successful agreements
     }
-    plot_cdf(energy_saving_data_for_plot, "Energy Savings CDF Comparison (Successful Agreements)", "Energy Savings (%)", "CDF", "energy_savings_cdf.png")
+    plot_cdf(energy_saving_data_for_plot, "Energy Savings CDF Comparison (Successful Agreements)", "Energy Savings (%)", "CDF", RESULTS_DIR / "energy_savings_cdf.png")
 
     # 3. Figure with Average and Std Dev of Age of Queried Strategies
     age_of_strategies_data = {
@@ -430,27 +434,27 @@ if __name__ == "__main__":
             "std": np.std(raw_data[s]["queried_ages"]) if raw_data[s]["queried_ages"] else 0}
         for s in raw_data if raw_data[s]["queried_ages"] # Only for scenarios where strategies were queried
     }
-    plot_age_of_strategies(age_of_strategies_data, "Average and Std Dev of Age of Queried Strategies", "Age (time steps)", "age_of_strategies.png")
+    plot_age_of_strategies(age_of_strategies_data, "Average and Std Dev of Age of Queried Strategies", "Age (time steps)", RESULTS_DIR / "age_of_strategies.png")
 
     # 4. Number of conflicts (unresolved) vs scenarios
     conflicts_data = {
         s: summary_metrics[s]["Number of Conflicts (Unresolved Negotiations)"]
         for s in summary_metrics
     }
-    plot_bar_chart(conflicts_data, "Number of Conflicts (Unresolved Negotiations) vs Scenarios", "Number of Conflicts", "conflicts_bar.png")
+    plot_bar_chart(conflicts_data, "Number of Conflicts (Unresolved Negotiations) vs Scenarios", "Number of Conflicts", RESULTS_DIR / "conflicts_bar.png")
 
     # 5. SLA violation rate vs scenarios
     sla_violation_data = {
         s: float(summary_metrics[s]["SLA Violation Rate"].replace('%', ''))
         for s in summary_metrics
     }
-    plot_bar_chart(sla_violation_data, "SLA Violation Rate vs Scenarios", "SLA Violation Rate (%)", "sla_violation_bar.png")
+    plot_bar_chart(sla_violation_data, "SLA violation rate vs scenarios", "SLA Violation Rate (%)", RESULTS_DIR / "sla_violation_bar.png")
 
     # 6. CDF and median of Agentic Consensus Time vs scenarios
     consensus_time_data_for_plot = {
         s: raw_data[s]["consensus_times"] for s in raw_data
     }
-    plot_cdf(consensus_time_data_for_plot, "Agentic Consensus Time CDF Comparison", "Consensus Time (iterations)", "CDF", "consensus_time_cdf.png")
+    plot_cdf(consensus_time_data_for_plot, "Agentic Consensus Time CDF Comparison", "Consensus Time (iterations)", "CDF", RESULTS_DIR / "consensus_time_cdf.png")
 
     # 7. Ratio of Successful to Failed Strategies Queried vs scenarios (to tackle confirmation bias)
     ratio_data = {
@@ -460,25 +464,25 @@ if __name__ == "__main__":
     
     # Filter out infinite values for plotting, as they distort bar charts
     filtered_ratio_data = {k: v for k, v in ratio_data.items() if not np.isinf(v) and not np.isnan(v)}
-    plot_bar_chart(filtered_ratio_data, "Ratio of Successful to Failed Strategies Queried vs Scenarios", "Ratio (Success/Failed)", "success_failed_ratio_bar.png")
+    plot_bar_chart(filtered_ratio_data, "Ratio of Successful to Failed Strategies Queried vs Scenarios", "Ratio (Success/Failed)", RESULTS_DIR / "success_failed_ratio_bar.png")
 
     # 8. Average Latency Exceeding SLA (ALESA) vs scenarios (New Plot)
     alesa_data = {
         s: float(summary_metrics[s]["Average Latency Exceeding SLA (ALESA)"].replace(' ms', ''))
         for s in summary_metrics
     }
-    plot_bar_chart(alesa_data, "Average Latency Exceeding SLA (ALESA) vs Scenarios", "ALESA (ms)", "alesa_bar.png")
+    plot_bar_chart(alesa_data, "Average Latency Exceeding SLA (ALESA) vs Scenarios", "ALESA (ms)", RESULTS_DIR / "alesa_bar.png")
 
     # NEW PLOTS: CDFs for Conflicts and SLA Violations
     cumulative_conflicts_data = {
         s: np.cumsum(raw_data[s]["conflicts_raw"]).tolist() for s in raw_data
     }
-    plot_cdf(cumulative_conflicts_data, "Cumulative Conflicts CDF Comparison", "Cumulative Conflicts", "CDF", "cumulative_conflicts_cdf.png")
+    plot_cdf(cumulative_conflicts_data, "Cumulative Conflicts CDF Comparison", "Cumulative Conflicts", "CDF", RESULTS_DIR / "cumulative_conflicts_cdf.png")
 
     cumulative_sla_violations_data = {
         s: np.cumsum(raw_data[s]["sla_violations_raw"]).tolist() for s in raw_data
     }
-    plot_cdf(cumulative_sla_violations_data, "Cumulative SLA Violations CDF Comparison", "Cumulative SLA Violations", "CDF", "cumulative_sla_violations_cdf.png")
+    plot_cdf(cumulative_sla_violations_data, "Cumulative SLA Violations CDF Comparison", "Cumulative SLA Violations", "CDF", RESULTS_DIR / "cumulative_sla_violations_cdf.png")
 
     # Also, consider a separate print statement for scenarios with "Infinity" ratio, if any.
     infinity_ratio_scenarios = [s for s, v in ratio_data.items() if np.isinf(v)]

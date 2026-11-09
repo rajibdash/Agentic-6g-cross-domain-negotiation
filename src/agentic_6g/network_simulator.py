@@ -2,11 +2,12 @@ import numpy as np
 import pandas as pd
 import os
 import logging
+from pathlib import Path
 from typing import Dict, Any, Optional
-from config import NUM_TIME_STEPS, POWER_PER_20MHZ_CARRIER_W, REFERENCE_BANDWIDTH_MHZ
+from .config import NUM_TIME_STEPS, POWER_PER_20MHZ_CARRIER_W, REFERENCE_BANDWIDTH_MHZ
 
 # --- External Traffic Configuration ---
-TRAFFIC_EXCEL_PATH = 'traffics.xlsx' 
+TRAFFIC_EXCEL_PATH = Path(__file__).resolve().parents[2] / "data" / "traffics.xlsx"
 # Global cache to store loaded traffic series
 TRAFFIC_DATA_CACHE = {}
 

@@ -2,9 +2,9 @@ import re
 import json
 import numpy as np
 from typing import Dict, Any, List
-from config import SLA_LATENCY_THRESHOLD_MS
-import e2_api_tool
-import network_simulator
+from .config import SLA_LATENCY_THRESHOLD_MS
+from . import e2_api_tool
+from . import network_simulator
 # A global list to track ages of queried strategies for analysis.
 # This approach is simple for a single-threaded simulation.
 # In a more complex application, this might be handled by a dedicated analytics service.

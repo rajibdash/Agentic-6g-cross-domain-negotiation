@@ -1,5 +1,5 @@
 from typing import Dict, Any
-from network_simulator import NetworkSimulator
+from .network_simulator import NetworkSimulator
 
 class E2APISimulator:
     """

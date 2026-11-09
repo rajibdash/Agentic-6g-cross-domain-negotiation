@@ -2,10 +2,10 @@ import re
 import json
 from typing import Dict, Any, Optional
 
-from agents import RanAgent, EdgeAgent
-from e2_api_tool import E2APISimulator
-from collective_memory import CollectiveMemory
-from config import SLA_LATENCY_THRESHOLD_MS, REFERENCE_ENERGY_FOR_SAVINGS_W
+from .agents import RanAgent, EdgeAgent
+from .e2_api_tool import E2APISimulator
+from .collective_memory import CollectiveMemory
+from .config import SLA_LATENCY_THRESHOLD_MS, REFERENCE_ENERGY_FOR_SAVINGS_W
 
 
 class A2ANegotiationManager:

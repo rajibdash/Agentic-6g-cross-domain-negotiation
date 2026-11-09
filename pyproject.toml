@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-6g-cross-domain-negotiation"
+version = "0.1.0"
+description = "LLM-powered agentic 6G cross-domain negotiation simulation"
+requires-python = ">=3.9"
+dependencies = [
+    "google-generativeai",
+    "numpy",
+    "matplotlib",
+    "scipy",
+    "protobuf",
+    "proto-plus",
+    "pandas",
+    "openpyxl",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

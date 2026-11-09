@@ -1,7 +1,7 @@
 import numpy as np
 from typing import Dict, Any
-from network_simulator import NetworkSimulator
-from config import NUM_TIME_STEPS
+from .network_simulator import NetworkSimulator
+from .config import NUM_TIME_STEPS
 
 class DigitalTwin(NetworkSimulator):
     """

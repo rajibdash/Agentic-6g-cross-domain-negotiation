@@ -1,5 +1,5 @@
-from llm_agent import LLMAgent
-from config import SLA_LATENCY_THRESHOLD_MS
+from .llm_agent import LLMAgent
+from .config import SLA_LATENCY_THRESHOLD_MS
 
 
 

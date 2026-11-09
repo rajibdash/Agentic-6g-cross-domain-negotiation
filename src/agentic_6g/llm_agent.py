@@ -8,18 +8,18 @@ from google.protobuf import struct_pb2, json_format
 from proto.marshal.collections.maps import MapComposite
 from typing import Dict, Any, List, Optional
 
-from collective_memory import CollectiveMemory
-from digital_twin import DigitalTwin
-import e2_api_tool
-from config import NUM_TIME_STEPS
-import network_simulator
+from .collective_memory import CollectiveMemory
+from .digital_twin import DigitalTwin
+from . import e2_api_tool
+from .config import NUM_TIME_STEPS
+from . import network_simulator
 
 
 # Import the parsing function
-from negotiation_parser import parse_agent_message
+from .negotiation_parser import parse_agent_message
 
 
-from config import SLA_LATENCY_THRESHOLD_MS
+from .config import SLA_LATENCY_THRESHOLD_MS
 
 # Configure the genai library
 try:
@@ -604,7 +604,6 @@ class LLMAgent:
             self.last_proposed_config = parsed_move["parameters"]
 
         return final_negotiation_message
-
 
 
 
